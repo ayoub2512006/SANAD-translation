@@ -26,7 +26,8 @@ app.use(express.static(path.join(__dirname, "../client")));
 // =========================
 const admin = {
   username: "admin",
-  password: "$2b$08$aBnwma92QFtkUsrcmifdeu1iyKJv8pmv/.wS5PrmiYxjNdsh5hEPq"
+  password: '$2b$08$qwXctD3cNWyw0/oSdha2FeYPaLp8zH2G8Ymw9O16xBlVaWFarDgnq'
+
 };
 
 // =========================
