@@ -3,26 +3,35 @@ const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const path = require("path");
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-const PORT = 5000;
+// =========================
+// PORT (IMPORTANT for Render)
+// =========================
+const PORT = process.env.PORT || 5000;
 const SECRET_KEY = "supersecretkey";
 
-/* =========================
-   Admin Account (Demo)
-========================= */
+// =========================
+// Serve frontend
+// =========================
+app.use(express.static(path.join(__dirname, "../client")));
 
+// =========================
+// Admin Account (Demo)
+// =========================
 const admin = {
   username: "admin",
   password: "$2b$08$aBnwma92QFtkUsrcmifdeu1iyKJv8pmv/.wS5PrmiYxjNdsh5hEPq"
 };
 
-/* =========================
-   Fake Database (Array)
-========================= */
+// =========================
+// Fake Database
+// =========================
 let bookings = [
   {
     id: 1,
@@ -32,52 +41,44 @@ let bookings = [
     status: "pending"
   }
 ];
-let users = [];
-/* =========================
-   JWT Middleware
-========================= */
-function verifyToken(req, res, next){
 
+let users = [];
+
+// =========================
+// JWT Middleware
+// =========================
+function verifyToken(req, res, next) {
   const bearerHeader = req.headers["authorization"];
 
-  if(!bearerHeader){
+  if (!bearerHeader) {
     return res.status(403).json({ message: "Access denied" });
   }
 
   const token = bearerHeader.split(" ")[1];
 
   jwt.verify(token, SECRET_KEY, (err, decoded) => {
-
-    if(err){
+    if (err) {
       return res.status(403).json({ message: "Invalid token" });
     }
 
     req.user = decoded;
     next();
-
   });
 }
-const path = require("path");
-const { verify } = require("crypto");
-app.use(express.static(path.join(__dirname, "../client")));
-/* =========================
-   LOGIN ROUTE
-========================= */
-app.post("/api/login", (req, res) => {
 
+// =========================
+// LOGIN ADMIN
+// =========================
+app.post("/api/login", (req, res) => {
   const { username, password } = req.body;
 
-  if(username !== admin.username){
+  if (username !== admin.username) {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
-  console.log("Entered:", password);
-console.log("Stored hash:", admin.password);
+  const isValid = bcrypt.compareSync(password, admin.password);
 
-const isValid = bcrypt.compareSync(password, admin.password);
-console.log("Match:", isValid);
-
-  if(!isValid){
+  if (!isValid) {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
@@ -88,17 +89,15 @@ console.log("Match:", isValid);
   );
 
   res.json({ token });
-
 });
 
-/* =========================
-   CLIENT REGISTER
-========================= */
+// =========================
+// REGISTER CLIENT
+// =========================
 app.post("/api/register", (req, res) => {
-
   const { email, password } = req.body;
 
-  if(users.find(u => u.email === email)){
+  if (users.find(u => u.email === email)) {
     return res.status(400).json({ message: "User already exists" });
   }
 
@@ -113,25 +112,23 @@ app.post("/api/register", (req, res) => {
   users.push(newUser);
 
   res.status(201).json({ message: "Account created" });
-
 });
 
-/* =========================
-   CLIENT LOGIN
-========================= */
+// =========================
+// CLIENT LOGIN
+// =========================
 app.post("/api/client-login", (req, res) => {
-
   const { email, password } = req.body;
 
   const user = users.find(u => u.email === email);
 
-  if(!user){
+  if (!user) {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
   const isValid = bcrypt.compareSync(password, user.password);
 
-  if(!isValid){
+  if (!isValid) {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
@@ -142,30 +139,26 @@ app.post("/api/client-login", (req, res) => {
   );
 
   res.json({ token });
-
 });
 
-/* =========================
-   CLIENT BOOKINGS
-========================= */
-
+// =========================
+// BOOKINGS (USER)
+// =========================
 app.get("/api/my-bookings", verifyToken, (req, res) => {
-
   const userBookings = bookings.filter(b => b.userId === req.user.id);
-
   res.json(userBookings);
-
 });
-/* =========================
-   GET BOOKINGS (Protected)
-========================= */
+
+// =========================
+// GET BOOKINGS
+// =========================
 app.get("/api/bookings", verifyToken, (req, res) => {
   res.json(bookings);
 });
 
-/* =========================
-   CREATE BOOKING (Public)
-========================= */
+// =========================
+// CREATE BOOKING
+// =========================
 app.post("/api/bookings", verifyToken, (req, res) => {
   const newBooking = {
     id: bookings.length + 1,
@@ -183,14 +176,12 @@ app.post("/api/bookings", verifyToken, (req, res) => {
   bookings.push(newBooking);
 
   res.status(201).json({ message: "Booking created" });
-
 });
 
-/* =========================
-   UPDATE STATUS (Protected)
-========================= */
+// =========================
+// UPDATE BOOKING
+// =========================
 app.put("/api/bookings/:id", verifyToken, (req, res) => {
-
   const { id } = req.params;
   const { status } = req.body;
 
@@ -199,10 +190,11 @@ app.put("/api/bookings/:id", verifyToken, (req, res) => {
   );
 
   res.json({ message: "Updated" });
-
 });
 
-/* ========================= */
+// =========================
+// START SERVER
+// =========================
 app.listen(PORT, () => {
-  console.log("Server running on port 5000");
+  console.log("Server running on port " + PORT);
 });
