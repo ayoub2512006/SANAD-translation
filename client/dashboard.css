@@ -1,0 +1,36 @@
+
+body{
+font-family:Arial;
+padding:40px;
+background:#f4f4f4;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+th, td{
+padding:12px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+button{
+padding:6px 10px;
+margin:2px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+.confirm{
+background:green;
+color:white;
+}
+
+.reject{
+background:red;
+color:white;
+}

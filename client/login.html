@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+  <div class="login-box">
+
+    <h2 id="title">Admin Login</h2>
+
+    <select id="languageSelect">
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+      <option value="de">Deutsch</option>
+      <option value="ku">Kurdish</option>
+      <option value="fr">Français</option>
+      <option value="tr">Türkçe</option>
+      <option value="es">Español</option>
+    </select>
+
+    <form id="loginForm">
+
+      <input type="text"
+             id="username"
+             placeholder="Username"
+             required>
+
+      <input type="password"
+             id="password"
+             placeholder="Password"
+             required>
+
+      <button type="submit"
+              id="loginBtn">
+        Login
+      </button>
+
+    </form>
+
+    <p id="errorMsg" style="color:red;"></p>
+
+  </div>
+
+  <script src="login.js"></script>
+
+</body>
+</html>

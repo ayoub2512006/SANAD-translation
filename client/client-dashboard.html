@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Client Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<div class="navbar">
+
+<h2 id="siteTitle">Translation Service</h2>
+
+<div>
+<a href="booking.html" id="navBook">Book</a>
+<a href="client-dashboard.html" id="navMyBookings">My Bookings</a>
+<a href="#" id="logoutBtn">Logout</a>
+</div>
+
+</div>
+
+
+<div class="container">
+
+<h1 id="dashboardTitle">My Bookings</h1>
+
+<table>
+
+<thead>
+
+<tr>
+<th id="thService">Service</th>
+<th id="thLanguage">Language</th>
+<th id="thDate">Date</th>
+<th id="thTime">Time</th>
+<th id="thStatus">Status</th>
+</tr>
+
+</thead>
+
+<tbody id="bookingList"></tbody>
+
+</table>
+
+</div>
+
+
+<script>
+
+/* =========================
+   LANGUAGES
+========================= */
+
+let savedLang = localStorage.getItem("selectedLanguage") || "en";
+
+
+const translations = {
+
+en:{
+siteTitle:"Translation Service",
+book:"Book",
+myBookings:"My Bookings",
+logout:"Logout",
+dashboardTitle:"My Bookings",
+service:"Service",
+language:"Language",
+date:"Date",
+time:"Time",
+status:"Status",
+pending:"Pending",
+approved:"Approved",
+rejected:"Rejected"
+},
+
+ar:{
+siteTitle:"خدمة الترجمة",
+book:"حجز",
+myBookings:"حجوزاتي",
+logout:"تسجيل الخروج",
+dashboardTitle:"حجوزاتي",
+service:"الخدمة",
+language:"اللغة",
+date:"التاريخ",
+time:"الوقت",
+status:"الحالة",
+pending:"قيد الانتظار",
+approved:"مقبول",
+rejected:"مرفوض"
+},
+
+de:{
+siteTitle:"Übersetzungsdienst",
+book:"Buchen",
+myBookings:"Meine Buchungen",
+logout:"Abmelden",
+dashboardTitle:"Meine Buchungen",
+service:"Dienst",
+language:"Sprache",
+date:"Datum",
+time:"Zeit",
+status:"Status",
+pending:"Ausstehend",
+approved:"Bestätigt",
+rejected:"Abgelehnt"
+},
+
+ku:{
+siteTitle:"Xizmeta Wergêr",
+book:"Rezervasyon",
+myBookings:"Rezervasyonên min",
+logout:"Derketin",
+dashboardTitle:"Rezervasyonên min",
+service:"Xizmet",
+language:"Ziman",
+date:"Dîrok",
+time:"Dem",
+status:"Rewş",
+pending:"Li bendê",
+approved:"Pejirandî",
+rejected:"Redkirî"
+},
+
+fr:{
+siteTitle:"Service de Traduction",
+book:"Réserver",
+myBookings:"Mes réservations",
+logout:"Déconnexion",
+dashboardTitle:"Mes réservations",
+service:"Service",
+language:"Langue",
+date:"Date",
+time:"Heure",
+status:"Statut",
+pending:"En attente",
+approved:"Approuvé",
+rejected:"Refusé"
+},
+
+tr:{
+siteTitle:"Çeviri Hizmeti",
+book:"Randevu",
+myBookings:"Randevularım",
+logout:"Çıkış",
+dashboardTitle:"Randevularım",
+service:"Hizmet",
+language:"Dil",
+date:"Tarih",
+time:"Saat",
+status:"Durum",
+pending:"Bekliyor",
+approved:"Onaylandı",
+rejected:"Reddedildi"
+},
+
+es:{
+siteTitle:"Servicio de Traducción",
+book:"Reservar",
+myBookings:"Mis reservas",
+logout:"Cerrar sesión",
+dashboardTitle:"Mis reservas",
+service:"Servicio",
+language:"Idioma",
+date:"Fecha",
+time:"Hora",
+status:"Estado",
+pending:"Pendiente",
+approved:"Aprobado",
+rejected:"Rechazado"
+}
+
+};
+
+
+/* =========================
+   APPLY TRANSLATION
+========================= */
+
+function updateTranslations(){
+
+const t = translations[savedLang];
+
+document.getElementById("siteTitle").innerText = t.siteTitle;
+
+document.getElementById("navBook").innerText = t.book;
+document.getElementById("navMyBookings").innerText = t.myBookings;
+document.getElementById("logoutBtn").innerText = t.logout;
+
+document.getElementById("dashboardTitle").innerText = t.dashboardTitle;
+
+document.getElementById("thService").innerText = t.service;
+document.getElementById("thLanguage").innerText = t.language;
+document.getElementById("thDate").innerText = t.date;
+document.getElementById("thTime").innerText = t.time;
+document.getElementById("thStatus").innerText = t.status;
+
+}
+
+updateTranslations();
+
+
+/* =========================
+   LOAD BOOKINGS
+========================= */
+
+async function loadBookings(){
+
+const token = localStorage.getItem("clientToken");
+
+if(!token){
+window.location.href = "client-login.html";
+return;
+}
+
+const res = await fetch("/api/bookings",{
+headers:{
+"Authorization":"Bearer " + token
+}
+});
+
+const bookings = await res.json();
+
+const list = document.getElementById("bookingList");
+
+list.innerHTML="";
+
+const t = translations[savedLang];
+
+bookings.forEach(b=>{
+
+let statusText = b.status;
+
+if(b.status==="pending") statusText = t.pending;
+if(b.status==="approved") statusText = t.approved;
+if(b.status==="rejected") statusText = t.rejected;
+
+list.innerHTML += `
+<tr>
+<td>${b.service}</td>
+<td>${b.language}</td>
+<td>${b.date}</td>
+<td>${b.time}</td>
+<td>${statusText}</td>
+</tr>
+`;
+
+});
+
+}
+
+loadBookings();
+
+
+/* =========================
+   LOGOUT
+========================= */
+
+document.getElementById("logoutBtn").onclick = ()=>{
+
+localStorage.removeItem("clientToken");
+
+window.location.href="client-login.html";
+
+};
+
+</script>
+
+</body>
+</html>

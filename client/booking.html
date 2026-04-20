@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Book Appointment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <h2>Translation Service</h2>
+  <div>
+    <a href="booking.html">Book</a>
+    <a href="client-dashboard.html">My Bookings</a>
+    <a href="client-login.html">Login</a>
+    <select id="languageSelect">
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+      <option value="de">Deutsch</option>
+      <option value="ku">Kurdish</option>
+      <option value="fr">Français</option>
+      <option value="tr">Türkçe</option>
+      <option value="es">Español</option>
+    </select>
+  </div>
+</div>
+
+<div class="container">
+<h1 id="pageTitle">Book Appointment</h1>
+
+<form id="bookingForm">
+  <label>Choose Service</label>
+  <select required></select>
+
+  <label>Choose Language</label>
+  <select required></select>
+
+  <label>Date</label>
+  <input type="date" required>
+
+  <label>Time</label>
+  <input type="time" required>
+
+  <label>Your Name</label>
+  <input type="text" required>
+
+  <label>Phone Number</label>
+  <input type="tel" required>
+
+  <label>Notes</label>
+  <textarea></textarea>
+
+  <button type="submit">Send Booking</button>
+ 
+
+<a href="client-dashboard.html" class="btn dashboard-btn">
+Book My Bookings Login
+</a>
+</form>
+
+<p id="successMsg"></p>
+</div>
+
+<script src="booking.js"></script>
+</body>
+</html>
